@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LoL Match Analyzer</title>
+    <title>LoL Match Analyzer - AI Agent</title>
     <style>
         * {
             box-sizing: border-box;
@@ -20,13 +20,13 @@
         }
         
         .container {
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 0 auto;
         }
         
         header {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
         }
         
         h1 {
@@ -43,39 +43,50 @@
         .search-box {
             background: rgba(255, 255, 255, 0.05);
             border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 30px;
+            padding: 25px;
+            margin-bottom: 20px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
-        .input-group {
+        .input-row {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             flex-wrap: wrap;
+            margin-bottom: 12px;
         }
         
-        input {
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        input, textarea {
             flex: 1;
             min-width: 150px;
-            padding: 15px 20px;
+            padding: 12px 16px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
             background: rgba(0, 0, 0, 0.3);
             color: #fff;
             font-size: 1rem;
+            font-family: inherit;
         }
         
-        input::placeholder {
+        textarea {
+            min-height: 50px;
+            resize: vertical;
+        }
+        
+        input::placeholder, textarea::placeholder {
             color: #666;
         }
         
-        input:focus {
+        input:focus, textarea:focus {
             outline: none;
             border-color: #c9a227;
         }
         
         button {
-            padding: 15px 40px;
+            padding: 12px 30px;
             background: linear-gradient(135deg, #c9a227 0%, #9a7b1a 100%);
             border: none;
             border-radius: 8px;
@@ -84,6 +95,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
         }
         
         button:hover {
@@ -95,6 +107,11 @@
             opacity: 0.6;
             cursor: not-allowed;
             transform: none;
+        }
+        
+        button.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #c9a227;
         }
         
         .loading {
@@ -145,68 +162,130 @@
         .card {
             background: rgba(255, 255, 255, 0.05);
             border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .card h2 {
             color: #c9a227;
-            margin-bottom: 20px;
-            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
             display: flex;
             align-items: center;
             gap: 10px;
         }
         
+        .session-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .session-info span {
+            background: rgba(201, 162, 39, 0.15);
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+        
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
         }
         
         .stat-item {
             background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
+            padding: 12px;
             border-radius: 8px;
             text-align: center;
         }
         
         .stat-value {
-            font-size: 1.8rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: #c9a227;
         }
         
         .stat-label {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: #888;
-            margin-top: 5px;
+            margin-top: 4px;
         }
         
         .llm-summary {
-            line-height: 1.8;
+            line-height: 1.7;
             white-space: pre-wrap;
         }
         
         .llm-summary h1, .llm-summary h2, .llm-summary h3 {
             color: #c9a227;
-            margin: 20px 0 10px;
+            margin: 16px 0 8px;
         }
         
         .llm-summary strong {
             color: #fff;
         }
         
+        .agent-trace {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .trace-step {
+            padding: 4px 0;
+            color: #aaa;
+        }
+        
+        .trace-step::before {
+            content: "→ ";
+            color: #c9a227;
+        }
+        
+        .selected-matches {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        
+        .match-group h3 {
+            color: #c9a227;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .match-group.best h3 { color: #4caf50; }
+        .match-group.worst h3 { color: #f44336; }
+        
+        .mini-match {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+        
+        .mini-match .champ {
+            font-weight: 600;
+            color: #fff;
+        }
+        
         .match-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            font-size: 0.9rem;
         }
         
         .match-table th,
         .match-table td {
-            padding: 12px 8px;
+            padding: 10px 6px;
             text-align: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
@@ -214,37 +293,70 @@
         .match-table th {
             color: #c9a227;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
         
-        .match-table td {
-            font-size: 0.9rem;
-        }
-        
-        .win {
-            color: #4caf50;
-        }
-        
-        .loss {
-            color: #f44336;
-        }
+        .win { color: #4caf50; }
+        .loss { color: #f44336; }
         
         .champions-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
         
         .champion-tag {
             background: rgba(201, 162, 39, 0.2);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
         }
         
         .champion-tag span {
             color: #c9a227;
             font-weight: 600;
+        }
+        
+        .followup-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px dashed rgba(201, 162, 39, 0.3);
+        }
+        
+        .followup-box h3 {
+            color: #c9a227;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+        
+        .chat-history {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        
+        .chat-message {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .chat-message.user {
+            background: rgba(201, 162, 39, 0.15);
+            margin-left: 20%;
+        }
+        
+        .chat-message.assistant {
+            background: rgba(255, 255, 255, 0.05);
+            margin-right: 10%;
+        }
+        
+        .chat-message .role {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 4px;
         }
     </style>
 </head>
@@ -252,13 +364,16 @@
     <div class="container">
         <header>
             <h1>LoL Match Analyzer</h1>
-            <p class="subtitle">AI-powered performance analysis for your recent matches</p>
+            <p class="subtitle">AI Agent for query-aware performance analysis</p>
         </header>
         
         <div class="search-box">
-            <div class="input-group">
+            <div class="input-row">
                 <input type="text" id="gameName" placeholder="Game Name (e.g., Faker)">
                 <input type="text" id="tagLine" placeholder="Tag Line (e.g., KR1)">
+            </div>
+            <div class="input-row">
+                <textarea id="userQuery" placeholder="Ask anything: 'Analyze my weaknesses', 'How am I doing on Jinx?', 'Show my jungle performance'"></textarea>
                 <button id="analyzeBtn" onclick="analyzePlayer()">Analyze</button>
             </div>
         </div>
@@ -267,27 +382,46 @@
         
         <div class="loading" id="loading">
             <div class="spinner"></div>
-            <p>Analyzing matches... This may take a minute.</p>
+            <p>Agent is analyzing matches...</p>
         </div>
         
         <div class="results" id="results">
             <div class="card">
-                <h2>📊 Summary Statistics</h2>
+                <h2>Session Info</h2>
+                <div class="session-info">
+                    <span>Session: <strong id="sessionId"></strong></span>
+                    <span>Task: <strong id="taskType"></strong></span>
+                    <span>Player: <strong id="playerName"></strong></span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Summary Statistics</h2>
                 <div class="stats-grid" id="statsGrid"></div>
             </div>
             
             <div class="card">
-                <h2>🏆 Most Played Champions</h2>
-                <div class="champions-list" id="championsList"></div>
+                <h2>Selected Matches</h2>
+                <div class="selected-matches" id="selectedMatches"></div>
             </div>
             
             <div class="card">
-                <h2>🤖 AI Performance Analysis</h2>
+                <h2>AI Analysis</h2>
                 <div class="llm-summary" id="llmSummary"></div>
             </div>
             
             <div class="card">
-                <h2>📋 Recent Matches</h2>
+                <h2>Agent Trace</h2>
+                <div class="agent-trace" id="agentTrace"></div>
+            </div>
+            
+            <div class="card">
+                <h2>Most Played Champions</h2>
+                <div class="champions-list" id="championsList"></div>
+            </div>
+            
+            <div class="card">
+                <h2>Recent Matches</h2>
                 <div style="overflow-x: auto;">
                     <table class="match-table">
                         <thead>
@@ -305,13 +439,25 @@
                     </table>
                 </div>
             </div>
+            
+            <div class="followup-box" id="followupBox">
+                <h3>Follow-up Questions</h3>
+                <div class="chat-history" id="chatHistory"></div>
+                <div class="input-row">
+                    <input type="text" id="followupQuery" placeholder="Ask a follow-up question...">
+                    <button onclick="askFollowup()">Ask</button>
+                </div>
+            </div>
         </div>
     </div>
     
     <script>
+        let currentSessionId = null;
+        
         async function analyzePlayer() {
             const gameName = document.getElementById('gameName').value.trim();
             const tagLine = document.getElementById('tagLine').value.trim();
+            const query = document.getElementById('userQuery').value.trim() || 'Analyze this player\'s recent performance';
             
             if (!gameName || !tagLine) {
                 showError('Please enter both Game Name and Tag Line');
@@ -327,9 +473,18 @@
             loading.classList.add('active');
             results.classList.remove('active');
             error.classList.remove('active');
+            document.getElementById('chatHistory').innerHTML = '';
             
             try {
-                const response = await fetch(`/analyze?game_name=${encodeURIComponent(gameName)}&tag_line=${encodeURIComponent(tagLine)}`);
+                const response = await fetch('/agent/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        game_name: gameName,
+                        tag_line: tagLine,
+                        query: query
+                    })
+                });
                 
                 if (!response.ok) {
                     const data = await response.json();
@@ -337,6 +492,7 @@
                 }
                 
                 const data = await response.json();
+                currentSessionId = data.session_id;
                 displayResults(data);
             } catch (err) {
                 showError(err.message);
@@ -346,6 +502,53 @@
             }
         }
         
+        async function askFollowup() {
+            if (!currentSessionId) {
+                showError('No active session. Please analyze a player first.');
+                return;
+            }
+            
+            const query = document.getElementById('followupQuery').value.trim();
+            if (!query) return;
+            
+            addChatMessage('user', query);
+            document.getElementById('followupQuery').value = '';
+            
+            try {
+                const response = await fetch('/agent/followup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: currentSessionId,
+                        query: query
+                    })
+                });
+                
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.detail || 'Failed to get answer');
+                }
+                
+                const data = await response.json();
+                addChatMessage('assistant', data.answer);
+                
+                const traceHtml = data.agent_trace.map(s => `<div class="trace-step">${s}</div>`).join('');
+                document.getElementById('agentTrace').innerHTML += traceHtml;
+                
+            } catch (err) {
+                addChatMessage('assistant', 'Error: ' + err.message);
+            }
+        }
+        
+        function addChatMessage(role, content) {
+            const chatHistory = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            div.className = `chat-message ${role}`;
+            div.innerHTML = `<div class="role">${role === 'user' ? 'You' : 'Agent'}</div>${formatMarkdown(content)}`;
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+        
         function showError(message) {
             const error = document.getElementById('error');
             error.textContent = message;
@@ -353,47 +556,81 @@
         }
         
         function displayResults(data) {
+            document.getElementById('sessionId').textContent = data.session_id;
+            document.getElementById('taskType').textContent = data.task_type;
+            document.getElementById('playerName').textContent = `${data.player.game_name}#${data.player.tag_line}`;
+            
             const stats = data.summary_stats;
-            const matches = data.match_stats;
+            if (stats && stats.total_matches) {
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.winrate}%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.wins}W ${stats.losses}L</div>
+                        <div class="stat-label">Record</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.average_kda}</div>
+                        <div class="stat-label">Avg KDA</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.average_kp}%</div>
+                        <div class="stat-label">Avg KP</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.average_cs_per_min}</div>
+                        <div class="stat-label">CS/min</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.average_damage_per_min}</div>
+                        <div class="stat-label">Dmg/min</div>
+                    </div>
+                `;
+                
+                const championsList = document.getElementById('championsList');
+                championsList.innerHTML = (stats.most_played_champions || [])
+                    .map(([champ, count]) => `<div class="champion-tag">${champ} <span>×${count}</span></div>`)
+                    .join('');
+            }
             
-            const statsGrid = document.getElementById('statsGrid');
-            statsGrid.innerHTML = `
-                <div class="stat-item">
-                    <div class="stat-value">${stats.winrate}%</div>
-                    <div class="stat-label">Win Rate</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">${stats.wins}W ${stats.losses}L</div>
-                    <div class="stat-label">Record</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">${stats.average_kda}</div>
-                    <div class="stat-label">Avg KDA</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">${stats.average_kp}%</div>
-                    <div class="stat-label">Avg Kill Participation</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">${stats.average_cs_per_min}</div>
-                    <div class="stat-label">Avg CS/min</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">${stats.average_damage_per_min}</div>
-                    <div class="stat-label">Avg Damage/min</div>
-                </div>
-            `;
+            const selected = data.selected_matches || {};
+            let selectedHtml = '';
             
-            const championsList = document.getElementById('championsList');
-            championsList.innerHTML = stats.most_played_champions
-                .map(([champ, count]) => `<div class="champion-tag">${champ} <span>×${count}</span></div>`)
-                .join('');
+            if (selected.best_games && selected.best_games.length) {
+                selectedHtml += `<div class="match-group best"><h3>Best Games</h3>`;
+                selected.best_games.forEach(g => {
+                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="win">Win</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
+                });
+                selectedHtml += `</div>`;
+            }
             
-            const llmSummary = document.getElementById('llmSummary');
-            llmSummary.innerHTML = formatMarkdown(data.llm_summary);
+            if (selected.worst_games && selected.worst_games.length) {
+                selectedHtml += `<div class="match-group worst"><h3>Worst Games</h3>`;
+                selected.worst_games.forEach(g => {
+                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="${g.win ? 'win' : 'loss'}">${g.win ? 'Win' : 'Loss'}</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
+                });
+                selectedHtml += `</div>`;
+            }
             
-            const matchTable = document.getElementById('matchTable');
-            matchTable.innerHTML = matches.map(m => `
+            if (selected.representative_games && selected.representative_games.length) {
+                selectedHtml += `<div class="match-group"><h3>Representative Games</h3>`;
+                selected.representative_games.forEach(g => {
+                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="${g.win ? 'win' : 'loss'}">${g.win ? 'Win' : 'Loss'}</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
+                });
+                selectedHtml += `</div>`;
+            }
+            
+            document.getElementById('selectedMatches').innerHTML = selectedHtml;
+            
+            document.getElementById('llmSummary').innerHTML = formatMarkdown(data.llm_summary || '');
+            
+            const traceHtml = (data.agent_trace || []).map(s => `<div class="trace-step">${s}</div>`).join('');
+            document.getElementById('agentTrace').innerHTML = traceHtml;
+            
+            const matches = data.match_stats || [];
+            document.getElementById('matchTable').innerHTML = matches.map(m => `
                 <tr>
                     <td>${m.champion}</td>
                     <td>${m.role}</td>
@@ -409,6 +646,7 @@
         }
         
         function formatMarkdown(text) {
+            if (!text) return '';
             return text
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                 .replace(/^### (.*$)/gim, '<h3>$1</h3>')
@@ -419,10 +657,23 @@
                 .replace(/\n/g, '<br>');
         }
         
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') analyzePlayer();
-            });
+        document.getElementById('gameName').addEventListener('keypress', e => {
+            if (e.key === 'Enter') document.getElementById('tagLine').focus();
+        });
+        
+        document.getElementById('tagLine').addEventListener('keypress', e => {
+            if (e.key === 'Enter') document.getElementById('userQuery').focus();
+        });
+        
+        document.getElementById('userQuery').addEventListener('keypress', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                analyzePlayer();
+            }
+        });
+        
+        document.getElementById('followupQuery').addEventListener('keypress', e => {
+            if (e.key === 'Enter') askFollowup();
         });
     </script>
 </body>

@@ -8,6 +8,8 @@ load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
+DEFAULT_MODEL = "gpt-4o-mini"
+
 SYSTEM_PROMPT = """You are an expert League of Legends analyst. Your job is to analyze a player's recent match performance and provide actionable insights.
 
 You will be given:
@@ -23,6 +25,38 @@ Based on this information, provide a comprehensive performance summary that incl
 
 Be specific and data-driven in your analysis. Reference actual numbers and patterns from the data.
 Keep your response concise but insightful."""
+
+
+async def call_llm(
+    system_prompt: str,
+    user_prompt: str,
+    model: str = DEFAULT_MODEL,
+    temperature: float = 0.7,
+    max_tokens: int = 1500,
+) -> str:
+    """
+    Generic LLM call function for agent tools.
+    
+    Args:
+        system_prompt: System message
+        user_prompt: User message
+        model: Model to use
+        temperature: Sampling temperature
+        max_tokens: Max tokens in response
+        
+    Returns:
+        LLM response text
+    """
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ],
+        temperature=temperature,
+        max_tokens=max_tokens
+    )
+    return response.choices[0].message.content
 
 
 def build_prompt(summary_stats: dict, match_stats: List[dict], rag_context: str) -> str:
