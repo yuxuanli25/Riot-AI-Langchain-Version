@@ -146,9 +146,22 @@ class AnalysisAgent:
         
         rag_context = ""
         try:
-            rag_docs = retrieve_match_context(user_query, raw_matches, player_info["puuid"], top_k=5)
+            # Use semantic chunking + reranking with optional filters
+            rag_docs = retrieve_match_context(
+                query=user_query, 
+                matches=raw_matches, 
+                puuid=player_info["puuid"], 
+                top_k=5,
+                use_rerank=True,
+                filter_champion=route_result.champion,
+                filter_role=route_result.role,
+            )
             rag_context = "\n\n".join(rag_docs)
-            trace.add(f"Retrieved {len(rag_docs)} context chunks")
+            trace.add(f"Retrieved {len(rag_docs)} context chunks (semantic + rerank)")
+            if route_result.champion:
+                trace.add(f"Filtered by champion: {route_result.champion}")
+            if route_result.role:
+                trace.add(f"Filtered by role: {route_result.role}")
         except Exception as e:
             trace.add(f"RAG retrieval failed: {str(e)}")
         

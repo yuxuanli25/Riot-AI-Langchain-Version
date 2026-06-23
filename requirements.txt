@@ -7,3 +7,10 @@ chromadb==0.4.22
 tiktoken==0.5.2
 tenacity==8.2.3
 numpy<2.0.0
+sse-starlette==1.8.2
+
+# LangChain
+langchain==0.1.9
+langchain-openai==0.0.6
+langchain-community==0.0.24
+langchain-core==0.1.27

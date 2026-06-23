@@ -1,208 +1,163 @@
-# LoL Match Analyzer - AI Agent
+# LoL Match Analyzer v3.0
 
-AI-powered League of Legends match analysis using a tool-calling agent architecture with Riot API, RAG, and OpenAI.
+AI-powered League of Legends match analysis with **LangChain Agent** for intelligent, tool-calling analysis.
 
 ## Features
 
-### Core Analysis
-- Fetches last 20 matches from Riot API (NA server)
-- Computes detailed performance statistics
-- Uses RAG pipeline with ChromaDB for match context retrieval
-- Generates AI-powered performance summaries using GPT-4o-mini
+### Core Capabilities
+- **Riot API Integration**: Fetches player data and match history
+- **Statistical Analysis**: Comprehensive performance metrics
+- **RAG Pipeline**: Semantic chunking with rich metadata and reranking
+- **LLM Analysis**: AI-generated performance insights
 
-### Agent Capabilities (v2.0)
-- **Query-aware analysis**: Routes queries to appropriate analysis type
-- **Automatic match selection**: Identifies best, worst, and representative games
-- **Dynamic analysis dimensions**: Role-specific and champion-specific breakdowns
-- **Multi-turn follow-up Q&A**: Session memory for contextual conversations
-- **Agent trace**: Transparent execution steps for debugging
+### LangChain Agent (New in v3.0)
+- **OpenAI Functions Agent**: Automatic tool selection based on query
+- **14 Specialized Tools**: Fetch, analysis, and retrieval tools
+- **Conversation Memory**: Multi-turn follow-up questions
+- **Streaming Support**: Real-time analysis updates via SSE
+- **Session Management**: Track and manage analysis sessions
 
-### Supported Query Types
-| Query Type | Example |
-|------------|---------|
-| General Summary | "Analyze this player" |
-| Weakness Analysis | "What are my weaknesses?" |
-| Strength Analysis | "What do I do well?" |
-| Champion Analysis | "How am I doing on Jinx?" |
-| Role Analysis | "Analyze my jungle performance" |
-| Trend Comparison | "Am I improving over time?" |
-| Best/Worst Games | "Show my best and worst games" |
-| Follow-up Q&A | "Which matches support that?" |
+## Quick Start
 
-## Setup
-
-### 1. Install dependencies
+### 1. Install Dependencies
 
 ```bash
 cd lol-mvp
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure environment variables
+### 2. Configure API Keys
 
-Copy `.env.example` to `.env` and add your API keys:
-
+Create `.env` file:
 ```
-RIOT_API_KEY=your_riot_api_key_here
-OPENAI_API_KEY=your_openai_api_key_here
+RIOT_API_KEY=your_riot_api_key
+OPENAI_API_KEY=your_openai_api_key
 ```
 
-**Get API Keys:**
-- Riot API Key: https://developer.riotgames.com/
-- OpenAI API Key: https://platform.openai.com/api-keys
+Get your Riot API key from: https://developer.riotgames.com/
 
-### 3. Run the server
+### 3. Run the Server
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-The app will be available at http://localhost:8000
-
-## Usage
-
-1. Open http://localhost:8000 in your browser
-2. Enter a player's Game Name and Tag Line
-3. Enter a natural language query (or leave blank for general analysis)
-4. Click "Analyze" and wait for results
-5. Use the follow-up box to ask additional questions
+Open http://localhost:8000 in your browser.
 
 ## API Endpoints
 
-### POST /agent/analyze
+### LangChain Agent Endpoints (v3.0)
 
-Agent-powered initial analysis.
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/lc/analyze` | POST | Run LangChain agent analysis |
+| `/lc/followup` | POST | Continue conversation |
+| `/lc/stream` | POST | Streaming analysis (SSE) |
+| `/sessions` | GET | List all sessions |
+| `/sessions/{id}` | GET | Get session details |
+| `/sessions/{id}` | DELETE | Delete session |
 
-**Request:**
-```json
-{
-  "game_name": "Faker",
-  "tag_line": "KR1",
-  "query": "Analyze my weaknesses"
-}
-```
+### Legacy Endpoints
 
-**Response:**
-```json
-{
-  "session_id": "abc123",
-  "player": {...},
-  "task_type": "weakness_analysis",
-  "summary_stats": {...},
-  "match_stats": [...],
-  "selected_matches": {
-    "best_games": [...],
-    "worst_games": [...],
-    "representative_games": [...]
-  },
-  "role_breakdown": {...},
-  "champion_breakdown": {...},
-  "agent_trace": [...],
-  "llm_summary": "..."
-}
-```
-
-### POST /agent/followup
-
-Handle follow-up questions.
-
-**Request:**
-```json
-{
-  "session_id": "abc123",
-  "query": "Which matches support that conclusion?"
-}
-```
-
-**Response:**
-```json
-{
-  "session_id": "abc123",
-  "task_type": "follow_up_qa",
-  "agent_trace": [...],
-  "answer": "..."
-}
-```
-
-### GET /analyze (Legacy)
-
-Original simple analysis endpoint (still supported).
-
-### GET /health
-
-Health check endpoint.
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/analyze` | GET | Basic analysis |
+| `/agent/analyze` | POST | Legacy agent analysis |
+| `/agent/followup` | POST | Legacy follow-up |
 
 ## Project Structure
 
 ```
 lol-mvp/
 ├── app/
-│   ├── main.py           # FastAPI application
-│   ├── agent.py          # Tool-calling agent
-│   ├── router.py         # Query routing
-│   ├── memory.py         # Session management
-│   ├── riot_api.py       # Riot API integration
-│   ├── analysis.py       # Statistics computation
-│   ├── rag.py            # RAG pipeline
-│   ├── llm.py            # LLM integration
-│   └── tools/
-│       ├── fetch_tools.py      # Data fetching tools
-│       ├── analysis_tools.py   # Analysis tools
-│       ├── retrieval_tools.py  # RAG retrieval tools
-│       └── summary_tools.py    # LLM summary tools
-├── data/
-│   ├── matches/          # Cached match JSON files
-│   └── chroma/           # Vector store
+│   ├── __init__.py
+│   ├── main.py              # FastAPI application
+│   ├── riot_api.py          # Riot API integration
+│   ├── analysis.py          # Statistical analysis
+│   ├── rag.py               # RAG pipeline (semantic chunks + reranking)
+│   ├── llm.py               # OpenAI LLM integration
+│   │
+│   ├── # LangChain Components (v3.0)
+│   ├── langchain_config.py  # LangChain configuration
+│   ├── schemas.py           # Pydantic schemas
+│   ├── lc_agent.py          # LangChain agent
+│   ├── lc_memory.py         # Session memory manager
+│   ├── lc_prompts.py        # Prompt templates
+│   ├── lc_chains.py         # Analysis chains
+│   │
+│   ├── lc_tools/            # LangChain tools
+│   │   ├── __init__.py
+│   │   ├── fetch_tools.py   # Data fetching tools
+│   │   ├── analysis_tools.py # Analysis tools
+│   │   ├── retrieval_tools.py # RAG retrieval tools
+│   │   └── toolkit.py       # Tool registry
+│   │
+│   ├── # Legacy Components
+│   ├── agent.py             # Legacy agent
+│   ├── router.py            # Query router
+│   ├── memory.py            # Legacy memory
+│   └── tools/               # Legacy tools
+│
 ├── static/
-│   └── index.html        # Frontend UI
+│   └── index.html           # Frontend UI
+│
+├── data/
+│   └── matches/             # Cached match data
+│
+├── chroma_db/               # Vector store
 ├── requirements.txt
 ├── .env
 └── README.md
 ```
 
-## Architecture
+## LangChain Tools
+
+### Fetch Tools
+- `get_player_info` - Get player PUUID
+- `fetch_player_matches` - Fetch match history
+- `get_match_details` - Get specific match details
+
+### Analysis Tools
+- `compute_player_statistics` - Compute comprehensive stats
+- `get_best_and_worst_games` - Find standout performances
+- `analyze_champion_performance` - Champion-specific analysis
+- `analyze_role_performance` - Role-specific analysis
+- `compare_champions` - Compare two champions
+- `identify_weaknesses` - Find areas to improve
+- `identify_strengths` - Find strong points
+
+### Retrieval Tools
+- `retrieve_match_context` - Semantic search with reranking
+- `search_match_patterns` - Find specific patterns
+- `get_match_narrative` - Get match story
+- `compare_winning_vs_losing` - Win/loss pattern comparison
+
+## Example Queries
 
 ```
-User Query
-    ↓
-┌─────────────────────────────────────────────┐
-│  Router: Route query to task type           │
-│  Extract: champion, role, compare window    │
-└─────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────┐
-│  Fetch Tools: Get matches from Riot API     │
-└─────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────┐
-│  Analysis Tools:                            │
-│  - Compute match stats                      │
-│  - Compute summary stats                    │
-│  - Select best/worst/representative games   │
-│  - Get role/champion breakdowns             │
-└─────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────┐
-│  Retrieval Tools: RAG context retrieval     │
-└─────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────┐
-│  Summary Tools: Generate task-specific      │
-│  LLM summary based on routed task type      │
-└─────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────┐
-│  Memory: Store session for follow-ups       │
-└─────────────────────────────────────────────┘
-    ↓
-Response with agent_trace
+"Analyze my recent performance"
+"What are my weaknesses?"
+"How am I doing on Jinx?"
+"Compare my performance on Mid vs Top"
+"Show games where I had high deaths"
+"What champions should I play more?"
 ```
 
-## Notes
+## Tech Stack
 
-- Match data is cached locally in `data/matches/` to avoid repeated API calls
-- Sessions are stored in memory (cleared on server restart)
-- Riot API development keys expire after 24 hours
-- The agent trace shows execution steps for transparency
+- **Backend**: Python, FastAPI, Uvicorn
+- **AI/ML**: 
+  - LangChain (Agent, Tools, Memory, Chains)
+  - OpenAI GPT-4o-mini
+  - OpenAI text-embedding-3-small
+- **Vector Store**: ChromaDB
+- **External API**: Riot Games API
+- **Frontend**: HTML, CSS, JavaScript
+
+## Version History
+
+- **v3.0**: LangChain agent with tools, memory, chains, and streaming
+- **v2.0**: Tool-calling agent with semantic RAG
+- **v1.0**: Basic MVP with RAG pipeline

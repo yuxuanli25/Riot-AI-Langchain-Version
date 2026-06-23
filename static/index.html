@@ -4,425 +4,981 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LoL Match Analyzer - AI Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: rgba(26, 26, 46, 0.7);
+            --bg-input: rgba(15, 15, 26, 0.8);
+            --accent-gold: #f0b429;
+            --accent-gold-dim: rgba(240, 180, 41, 0.15);
+            --accent-purple: #8b5cf6;
+            --accent-purple-dim: rgba(139, 92, 246, 0.15);
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
             min-height: 100vh;
-            color: #e4e4e4;
-            padding: 20px;
+            color: var(--text-primary);
+            line-height: 1.6;
         }
-        
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(240, 180, 41, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
         .container {
-            max-width: 1100px;
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
             margin: 0 auto;
+            padding: 40px 24px;
         }
-        
+
+        /* Header */
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 48px;
         }
-        
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #d4940c 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 32px rgba(240, 180, 41, 0.3);
+        }
+
         h1 {
             font-size: 2.5rem;
-            color: #c9a227;
-            margin-bottom: 10px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
-        
+
         .subtitle {
-            color: #888;
+            color: var(--text-secondary);
             font-size: 1.1rem;
+            font-weight: 500;
         }
-        
-        .search-box {
-            background: rgba(255, 255, 255, 0.05);
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-purple {
+            background: var(--accent-purple-dim);
+            color: var(--accent-purple);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .badge-gold {
+            background: var(--accent-gold-dim);
+            color: var(--accent-gold);
+            border: 1px solid rgba(240, 180, 41, 0.3);
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+            padding: 6px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .mode-btn {
+            padding: 10px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
             border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: inherit;
         }
-        
-        .input-row {
+
+        .mode-btn:hover {
+            color: var(--text-secondary);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Search Box */
+        .search-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-label {
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: var(--bg-secondary);
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 4px;
+            z-index: 1;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .query-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .btn-group {
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
         }
-        
-        .input-row:last-child {
-            margin-bottom: 0;
-        }
-        
-        input, textarea {
-            flex: 1;
-            min-width: 150px;
-            padding: 12px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            color: #fff;
-            font-size: 1rem;
-            font-family: inherit;
-        }
-        
-        textarea {
-            min-height: 50px;
-            resize: vertical;
-        }
-        
-        input::placeholder, textarea::placeholder {
-            color: #666;
-        }
-        
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #c9a227;
-        }
-        
+
         button {
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #c9a227 0%, #9a7b1a 100%);
+            padding: 14px 32px;
             border: none;
-            border-radius: 8px;
-            color: #1a1a2e;
+            border-radius: 14px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            white-space: nowrap;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(201, 162, 39, 0.4);
-        }
-        
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        button.secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: #c9a227;
-        }
-        
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 40px;
-        }
-        
-        .loading.active {
-            display: block;
-        }
-        
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(201, 162, 39, 0.2);
-            border-top-color: #c9a227;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        .error {
-            background: rgba(220, 53, 69, 0.2);
-            border: 1px solid rgba(220, 53, 69, 0.5);
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        
-        .error.active {
-            display: block;
-        }
-        
-        .results {
-            display: none;
-        }
-        
-        .results.active {
-            display: block;
-        }
-        
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .card h2 {
-            color: #c9a227;
-            margin-bottom: 15px;
-            font-size: 1.2rem;
-            display: flex;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
         }
-        
-        .session-info {
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #d4940c 100%);
+            color: var(--bg-primary);
+            box-shadow: 0 4px 15px rgba(240, 180, 41, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(240, 180, 41, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loader {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+        }
+
+        .loader-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-radius: 50%;
+        }
+
+        .loader-ring:nth-child(1) {
+            border-top-color: var(--accent-gold);
+            animation: spin 1.5s linear infinite;
+        }
+
+        .loader-ring:nth-child(2) {
+            border-right-color: var(--accent-purple);
+            animation: spin 2s linear infinite reverse;
+        }
+
+        .loader-ring:nth-child(3) {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border-bottom-color: var(--accent-blue);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .loading-text .highlight {
+            color: var(--accent-gold);
+        }
+
+        /* Error State */
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: none;
+            color: #fca5a5;
+            font-weight: 500;
+        }
+
+        .error.active {
             display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .error::before {
+            content: "!";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--accent-red);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
             font-size: 0.9rem;
-            color: #888;
+            flex-shrink: 0;
         }
-        
-        .session-info span {
-            background: rgba(201, 162, 39, 0.15);
-            padding: 4px 12px;
-            border-radius: 4px;
+
+        /* Results */
+        .results {
+            display: none;
         }
-        
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-icon.gold {
+            background: var(--accent-gold-dim);
+        }
+
+        .card-icon.purple {
+            background: var(--accent-purple-dim);
+        }
+
+        .card-icon.blue {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .card-icon.green {
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Session Info */
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .session-item {
+            background: var(--glass-bg);
+            border-radius: 12px;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+        }
+
+        .session-item .label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .session-item .value {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .session-item .value.gold { color: var(--accent-gold); }
+        .session-item .value.purple { color: var(--accent-purple); }
+
+        /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
         }
-        
-        .stat-item {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 12px;
-            border-radius: 8px;
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(255,255,255,0.01) 100%);
+            border-radius: 16px;
+            padding: 20px;
             text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
         }
-        
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
         .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #c9a227;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #d4940c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
         }
-        
+
+        .stat-value.green {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #16a34a 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
         .stat-label {
             font-size: 0.8rem;
-            color: #888;
-            margin-top: 4px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-        
-        .llm-summary {
-            line-height: 1.7;
-            white-space: pre-wrap;
+
+        /* Champions */
+        .champions-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-        
-        .llm-summary h1, .llm-summary h2, .llm-summary h3 {
-            color: #c9a227;
-            margin: 16px 0 8px;
+
+        .champion-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, var(--accent-gold-dim) 0%, rgba(240,180,41,0.05) 100%);
+            border: 1px solid rgba(240, 180, 41, 0.2);
+            border-radius: 100px;
+            transition: all 0.3s ease;
         }
-        
-        .llm-summary strong {
-            color: #fff;
+
+        .champion-pill:hover {
+            transform: scale(1.05);
+            border-color: rgba(240, 180, 41, 0.4);
         }
-        
-        .agent-trace {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 8px;
-            padding: 12px;
-            font-family: monospace;
-            font-size: 0.85rem;
-            max-height: 150px;
+
+        .champion-pill .name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .champion-pill .count {
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        /* Analysis Output */
+        .analysis-content {
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .analysis-content h1, .analysis-content h2, .analysis-content h3 {
+            color: var(--accent-gold);
+            margin: 24px 0 12px;
+            font-weight: 700;
+        }
+
+        .analysis-content h1 { font-size: 1.4rem; }
+        .analysis-content h2 { font-size: 1.2rem; }
+        .analysis-content h3 { font-size: 1.1rem; }
+
+        .analysis-content strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .analysis-content li {
+            margin: 8px 0;
+            padding-left: 8px;
+        }
+
+        /* Agent Trace */
+        .trace-container {
+            background: var(--bg-input);
+            border-radius: 14px;
+            padding: 16px;
+            max-height: 240px;
             overflow-y: auto;
         }
-        
-        .trace-step {
-            padding: 4px 0;
-            color: #aaa;
-        }
-        
-        .trace-step::before {
-            content: "→ ";
-            color: #c9a227;
-        }
-        
-        .selected-matches {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+        .trace-item {
+            display: flex;
+            align-items: flex-start;
             gap: 12px;
-        }
-        
-        .match-group h3 {
-            color: #c9a227;
-            font-size: 0.95rem;
-            margin-bottom: 8px;
-        }
-        
-        .match-group.best h3 { color: #4caf50; }
-        .match-group.worst h3 { color: #f44336; }
-        
-        .mini-match {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 8px 12px;
-            border-radius: 6px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
             font-size: 0.85rem;
+        }
+
+        .trace-item:last-child {
+            border-bottom: none;
+        }
+
+        .trace-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .trace-icon.tool { background: var(--accent-purple-dim); }
+        .trace-icon.result { background: rgba(34, 197, 94, 0.15); }
+        .trace-icon.thought { background: rgba(59, 130, 246, 0.15); }
+        .trace-icon.error { background: rgba(239, 68, 68, 0.15); }
+
+        .trace-content {
+            flex: 1;
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        .trace-content .highlight {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        /* Follow-up Chat */
+        .chat-section {
+            background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(139,92,246,0.03) 100%);
+            border: 1px dashed rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chat-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chat-history {
+            max-height: 320px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .chat-message {
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            max-width: 85%;
+        }
+
+        .chat-message.user {
+            background: linear-gradient(135deg, var(--accent-purple-dim) 0%, rgba(139,92,246,0.05) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.assistant {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message .sender {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
             margin-bottom: 6px;
         }
-        
-        .mini-match .champ {
-            font-weight: 600;
-            color: #fff;
+
+        .chat-message.user .sender { color: var(--accent-purple); }
+        .chat-message.assistant .sender { color: var(--accent-gold); }
+
+        .chat-message .content {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
         }
-        
+
+        .chat-input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+        }
+
+        .chat-input-row button {
+            padding: 14px 24px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Match Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 14px;
+            background: var(--bg-input);
+        }
+
         .match-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 0.9rem;
         }
-        
-        .match-table th,
-        .match-table td {
-            padding: 10px 6px;
-            text-align: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
+
         .match-table th {
-            color: #c9a227;
-            font-weight: 600;
-            font-size: 0.8rem;
+            padding: 14px 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.2);
         }
-        
-        .win { color: #4caf50; }
-        .loss { color: #f44336; }
-        
-        .champions-list {
+
+        .match-table td {
+            padding: 14px 12px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .match-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .match-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .match-table .champion {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .match-table .win {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .match-table .loss {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+
+        /* Selected Matches */
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .match-group {
+            background: var(--bg-input);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .match-group-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
             gap: 8px;
         }
-        
-        .champion-tag {
-            background: rgba(201, 162, 39, 0.2);
-            padding: 6px 12px;
-            border-radius: 16px;
+
+        .match-group-title.best { color: var(--accent-green); }
+        .match-group-title.worst { color: var(--accent-red); }
+        .match-group-title.rep { color: var(--accent-blue); }
+
+        .mini-match {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            margin-bottom: 8px;
             font-size: 0.85rem;
         }
-        
-        .champion-tag span {
-            color: #c9a227;
+
+        .mini-match:last-child {
+            margin-bottom: 0;
+        }
+
+        .mini-match .champ {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .mini-match .role {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .mini-match .kda {
             font-weight: 600;
-        }
-        
-        .followup-box {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
-            border: 1px dashed rgba(201, 162, 39, 0.3);
-        }
-        
-        .followup-box h3 {
-            color: #c9a227;
-            margin-bottom: 12px;
-            font-size: 1rem;
-        }
-        
-        .chat-history {
-            max-height: 300px;
-            overflow-y: auto;
-            margin-bottom: 12px;
-        }
-        
-        .chat-message {
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-        }
-        
-        .chat-message.user {
-            background: rgba(201, 162, 39, 0.15);
-            margin-left: 20%;
-        }
-        
-        .chat-message.assistant {
-            background: rgba(255, 255, 255, 0.05);
-            margin-right: 10%;
-        }
-        
-        .chat-message .role {
-            font-size: 0.75rem;
-            color: #888;
-            margin-bottom: 4px;
+            color: var(--text-secondary);
         }
     </style>
 </head>
 <body>
+    <div class="bg-pattern"></div>
+    
     <div class="container">
         <header>
-            <h1>LoL Match Analyzer</h1>
-            <p class="subtitle">AI Agent for query-aware performance analysis</p>
-        </header>
-        
-        <div class="search-box">
-            <div class="input-row">
-                <input type="text" id="gameName" placeholder="Game Name (e.g., Faker)">
-                <input type="text" id="tagLine" placeholder="Tag Line (e.g., KR1)">
-            </div>
-            <div class="input-row">
-                <textarea id="userQuery" placeholder="Ask anything: 'Analyze my weaknesses', 'How am I doing on Jinx?', 'Show my jungle performance'"></textarea>
-                <button id="analyzeBtn" onclick="analyzePlayer()">Analyze</button>
-            </div>
-        </div>
-        
-        <div class="error" id="error"></div>
-        
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p>Agent is analyzing matches...</p>
-        </div>
-        
-        <div class="results" id="results">
-            <div class="card">
-                <h2>Session Info</h2>
-                <div class="session-info">
-                    <span>Session: <strong id="sessionId"></strong></span>
-                    <span>Task: <strong id="taskType"></strong></span>
-                    <span>Player: <strong id="playerName"></strong></span>
+            <div class="logo">
+                <div class="logo-icon">&#x2694;</div>
+                <div>
+                    <h1>LoL Analyzer</h1>
+                    <span class="badge badge-purple">v3.0 LangChain AI</span>
                 </div>
             </div>
-            
+            <p class="subtitle">AI-powered match analysis with intelligent insights</p>
+        </header>
+
+        <div class="mode-toggle">
+            <button class="mode-btn" onclick="setMode('legacy')">Legacy Agent</button>
+            <button class="mode-btn active" onclick="setMode('langchain')">LangChain Agent</button>
+        </div>
+
+        <div class="search-box">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <span class="input-label">Summoner Name</span>
+                    <input type="text" id="gameName" placeholder="e.g., Faker">
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-label">Tag Line</span>
+                    <input type="text" id="tagLine" placeholder="e.g., KR1">
+                </div>
+            </div>
+            <div class="query-wrapper">
+                <div class="input-wrapper">
+                    <span class="input-label">Your Question</span>
+                    <textarea id="userQuery" placeholder="Ask anything about your gameplay... e.g., 'Analyze my weaknesses', 'How am I doing on Jinx?', 'Compare my top and mid performance'"></textarea>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn-primary" id="analyzeBtn" onclick="analyzePlayer()">
+                    <span>&#x26A1;</span> Analyze
+                </button>
+                <button class="btn-secondary" id="streamBtn" onclick="analyzePlayerStream()">
+                    <span>&#x2728;</span> Stream Analysis
+                </button>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="loading" id="loading">
+            <div class="loader">
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+            </div>
+            <p class="loading-text" id="loadingText">AI Agent is <span class="highlight">analyzing</span> your matches...</p>
+        </div>
+
+        <div class="results" id="results">
+            <!-- Session Info -->
             <div class="card">
-                <h2>Summary Statistics</h2>
+                <div class="card-header">
+                    <div class="card-icon purple">&#x1F4CB;</div>
+                    <h2>Session Details</h2>
+                </div>
+                <div class="session-grid">
+                    <div class="session-item">
+                        <div class="label">Session ID</div>
+                        <div class="value" id="sessionId" style="font-size:0.8rem;word-break:break-all;">-</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="label">Player</div>
+                        <div class="value gold" id="playerName">-</div>
+                    </div>
+                    <div class="session-item" id="taskTypeItem">
+                        <div class="label">Task Type</div>
+                        <div class="value purple" id="taskType">-</div>
+                    </div>
+                    <div class="session-item">
+                        <div class="label">Agent Mode</div>
+                        <div class="value purple" id="modeBadge">LangChain</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card" id="statsCard">
+                <div class="card-header">
+                    <div class="card-icon gold">&#x1F4CA;</div>
+                    <h2>Performance Statistics</h2>
+                </div>
                 <div class="stats-grid" id="statsGrid"></div>
             </div>
-            
-            <div class="card">
-                <h2>Selected Matches</h2>
-                <div class="selected-matches" id="selectedMatches"></div>
+
+            <!-- Selected Matches -->
+            <div class="card" id="selectedCard" style="display:none;">
+                <div class="card-header">
+                    <div class="card-icon green">&#x1F3AE;</div>
+                    <h2>Key Matches</h2>
+                </div>
+                <div class="matches-grid" id="selectedMatches"></div>
             </div>
-            
+
+            <!-- AI Analysis -->
             <div class="card">
-                <h2>AI Analysis</h2>
-                <div class="llm-summary" id="llmSummary"></div>
+                <div class="card-header">
+                    <div class="card-icon gold">&#x1F916;</div>
+                    <h2>AI Analysis</h2>
+                </div>
+                <div class="analysis-content" id="llmSummary"></div>
             </div>
-            
+
+            <!-- Agent Trace -->
             <div class="card">
-                <h2>Agent Trace</h2>
-                <div class="agent-trace" id="agentTrace"></div>
+                <div class="card-header">
+                    <div class="card-icon blue">&#x1F50D;</div>
+                    <h2>Agent Execution Trace</h2>
+                </div>
+                <div class="trace-container" id="agentTrace"></div>
             </div>
-            
-            <div class="card">
-                <h2>Most Played Champions</h2>
-                <div class="champions-list" id="championsList"></div>
+
+            <!-- Champions -->
+            <div class="card" id="championsCard">
+                <div class="card-header">
+                    <div class="card-icon gold">&#x1F451;</div>
+                    <h2>Champion Pool</h2>
+                </div>
+                <div class="champions-grid" id="championsList"></div>
             </div>
-            
-            <div class="card">
-                <h2>Recent Matches</h2>
-                <div style="overflow-x: auto;">
+
+            <!-- Match History -->
+            <div class="card" id="matchesCard" style="display:none;">
+                <div class="card-header">
+                    <div class="card-icon purple">&#x1F4DD;</div>
+                    <h2>Recent Match History</h2>
+                </div>
+                <div class="table-container">
                     <table class="match-table">
                         <thead>
                             <tr>
@@ -439,200 +995,277 @@
                     </table>
                 </div>
             </div>
-            
-            <div class="followup-box" id="followupBox">
-                <h3>Follow-up Questions</h3>
+
+            <!-- Follow-up -->
+            <div class="chat-section" id="followupBox">
+                <div class="chat-header">
+                    <div class="card-icon purple">&#x1F4AC;</div>
+                    <h3>Continue the Conversation</h3>
+                </div>
                 <div class="chat-history" id="chatHistory"></div>
-                <div class="input-row">
+                <div class="chat-input-row">
                     <input type="text" id="followupQuery" placeholder="Ask a follow-up question...">
-                    <button onclick="askFollowup()">Ask</button>
+                    <button class="btn-secondary" onclick="askFollowup()">Send</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <script>
         let currentSessionId = null;
-        
+        let currentMode = 'langchain';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('streamBtn').style.display = mode === 'langchain' ? 'inline-flex' : 'none';
+        }
+
         async function analyzePlayer() {
             const gameName = document.getElementById('gameName').value.trim();
             const tagLine = document.getElementById('tagLine').value.trim();
             const query = document.getElementById('userQuery').value.trim() || 'Analyze this player\'s recent performance';
-            
+
             if (!gameName || !tagLine) {
-                showError('Please enter both Game Name and Tag Line');
+                showError('Please enter both Summoner Name and Tag Line');
                 return;
             }
-            
-            const btn = document.getElementById('analyzeBtn');
-            const loading = document.getElementById('loading');
-            const results = document.getElementById('results');
-            const error = document.getElementById('error');
-            
-            btn.disabled = true;
-            loading.classList.add('active');
-            results.classList.remove('active');
-            error.classList.remove('active');
-            document.getElementById('chatHistory').innerHTML = '';
-            
+
+            setLoading(true);
+            const endpoint = currentMode === 'langchain' ? '/lc/analyze' : '/agent/analyze';
+
             try {
-                const response = await fetch('/agent/analyze', {
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        game_name: gameName,
-                        tag_line: tagLine,
-                        query: query
-                    })
+                    body: JSON.stringify({ game_name: gameName, tag_line: tagLine, query })
                 });
-                
+
                 if (!response.ok) {
                     const data = await response.json();
-                    throw new Error(data.detail || 'Failed to analyze player');
+                    throw new Error(data.detail || 'Analysis failed');
                 }
-                
+
                 const data = await response.json();
                 currentSessionId = data.session_id;
-                displayResults(data);
+                currentMode === 'langchain' ? displayLCResults(data) : displayResults(data);
             } catch (err) {
                 showError(err.message);
             } finally {
-                btn.disabled = false;
-                loading.classList.remove('active');
+                setLoading(false);
             }
         }
-        
-        async function askFollowup() {
-            if (!currentSessionId) {
-                showError('No active session. Please analyze a player first.');
+
+        async function analyzePlayerStream() {
+            const gameName = document.getElementById('gameName').value.trim();
+            const tagLine = document.getElementById('tagLine').value.trim();
+            const query = document.getElementById('userQuery').value.trim() || 'Analyze this player\'s recent performance';
+
+            if (!gameName || !tagLine) {
+                showError('Please enter both Summoner Name and Tag Line');
                 return;
             }
-            
-            const query = document.getElementById('followupQuery').value.trim();
-            if (!query) return;
-            
-            addChatMessage('user', query);
-            document.getElementById('followupQuery').value = '';
-            
+
+            setLoading(true, 'Streaming');
+
             try {
-                const response = await fetch('/agent/followup', {
+                const response = await fetch('/lc/stream', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        session_id: currentSessionId,
-                        query: query
-                    })
+                    body: JSON.stringify({ game_name: gameName, tag_line: tagLine, query })
                 });
-                
-                if (!response.ok) {
-                    const data = await response.json();
-                    throw new Error(data.detail || 'Failed to get answer');
+
+                if (!response.ok) throw new Error('Streaming failed');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let events = [], finalOutput = '', sessionId = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    for (const line of chunk.split('\n')) {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const event = JSON.parse(line.slice(6));
+                                events.push(event);
+                                if (event.event === 'complete') {
+                                    sessionId = event.data.session_id;
+                                    finalOutput = event.data.output;
+                                }
+                                updateStreamProgress(event);
+                            } catch (e) {}
+                        }
+                    }
                 }
-                
-                const data = await response.json();
-                addChatMessage('assistant', data.answer);
-                
-                const traceHtml = data.agent_trace.map(s => `<div class="trace-step">${s}</div>`).join('');
-                document.getElementById('agentTrace').innerHTML += traceHtml;
-                
+
+                currentSessionId = sessionId;
+                displayStreamResults(sessionId, finalOutput, events, gameName, tagLine);
             } catch (err) {
-                addChatMessage('assistant', 'Error: ' + err.message);
+                showError(err.message);
+            } finally {
+                setLoading(false);
             }
         }
-        
-        function addChatMessage(role, content) {
-            const chatHistory = document.getElementById('chatHistory');
-            const div = document.createElement('div');
-            div.className = `chat-message ${role}`;
-            div.innerHTML = `<div class="role">${role === 'user' ? 'You' : 'Agent'}</div>${formatMarkdown(content)}`;
-            chatHistory.appendChild(div);
-            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+        function setLoading(active, mode = 'Analyzing') {
+            document.getElementById('analyzeBtn').disabled = active;
+            document.getElementById('streamBtn').disabled = active;
+            document.getElementById('loading').classList.toggle('active', active);
+            document.getElementById('results').classList.toggle('active', !active && currentSessionId);
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('chatHistory').innerHTML = '';
+            document.getElementById('loadingText').innerHTML = `AI Agent is <span class="highlight">${mode.toLowerCase()}</span> your matches...`;
         }
-        
+
+        function updateStreamProgress(event) {
+            const text = document.getElementById('loadingText');
+            if (event.event === 'tool_start') {
+                text.innerHTML = `Using tool: <span class="highlight">${event.data.tool}</span>`;
+            } else if (event.event === 'tool_end') {
+                text.innerHTML = `Got results from <span class="highlight">${event.data.tool}</span>`;
+            } else if (event.event === 'thought') {
+                text.innerHTML = `Agent is <span class="highlight">thinking</span>...`;
+            }
+        }
+
         function showError(message) {
             const error = document.getElementById('error');
             error.textContent = message;
             error.classList.add('active');
         }
-        
+
+        function displayLCResults(data) {
+            document.getElementById('sessionId').textContent = data.session_id || '-';
+            document.getElementById('playerName').textContent = data.player_info ? `${data.player_info.game_name}#${data.player_info.tag_line}` : 'Unknown';
+            document.getElementById('taskType').textContent = 'LangChain';
+            document.getElementById('modeBadge').textContent = 'LangChain';
+            document.getElementById('taskTypeItem').style.display = 'none';
+            document.getElementById('selectedCard').style.display = 'none';
+            document.getElementById('matchesCard').style.display = 'none';
+
+            renderStats(data.summary_stats);
+            document.getElementById('llmSummary').innerHTML = formatMarkdown(data.output || '');
+            renderTrace(data.trace || []);
+            document.getElementById('results').classList.add('active');
+        }
+
+        function displayStreamResults(sessionId, output, events, gameName, tagLine) {
+            document.getElementById('sessionId').textContent = sessionId || '-';
+            document.getElementById('playerName').textContent = `${gameName}#${tagLine}`;
+            document.getElementById('taskType').textContent = 'Stream';
+            document.getElementById('modeBadge').textContent = 'LangChain Stream';
+            document.getElementById('taskTypeItem').style.display = 'none';
+            document.getElementById('statsCard').style.display = 'none';
+            document.getElementById('selectedCard').style.display = 'none';
+            document.getElementById('championsCard').style.display = 'none';
+            document.getElementById('matchesCard').style.display = 'none';
+
+            document.getElementById('llmSummary').innerHTML = formatMarkdown(output);
+
+            const traceHtml = events
+                .filter(e => ['tool_start', 'tool_end', 'thought'].includes(e.event))
+                .map(e => {
+                    if (e.event === 'tool_start') return traceItem('tool', `<span class="highlight">${e.data.tool}</span>`);
+                    if (e.event === 'tool_end') return traceItem('result', `Result from ${e.data.tool}`);
+                    if (e.event === 'thought') return traceItem('thought', e.data.thought);
+                    return '';
+                }).join('');
+
+            document.getElementById('agentTrace').innerHTML = traceHtml || traceItem('result', 'Analysis completed');
+            document.getElementById('results').classList.add('active');
+        }
+
         function displayResults(data) {
             document.getElementById('sessionId').textContent = data.session_id;
             document.getElementById('taskType').textContent = data.task_type;
             document.getElementById('playerName').textContent = `${data.player.game_name}#${data.player.tag_line}`;
-            
-            const stats = data.summary_stats;
-            if (stats && stats.total_matches) {
-                document.getElementById('statsGrid').innerHTML = `
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.winrate}%</div>
-                        <div class="stat-label">Win Rate</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.wins}W ${stats.losses}L</div>
-                        <div class="stat-label">Record</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.average_kda}</div>
-                        <div class="stat-label">Avg KDA</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.average_kp}%</div>
-                        <div class="stat-label">Avg KP</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.average_cs_per_min}</div>
-                        <div class="stat-label">CS/min</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">${stats.average_damage_per_min}</div>
-                        <div class="stat-label">Dmg/min</div>
-                    </div>
-                `;
-                
-                const championsList = document.getElementById('championsList');
-                championsList.innerHTML = (stats.most_played_champions || [])
-                    .map(([champ, count]) => `<div class="champion-tag">${champ} <span>×${count}</span></div>`)
-                    .join('');
-            }
-            
-            const selected = data.selected_matches || {};
-            let selectedHtml = '';
-            
-            if (selected.best_games && selected.best_games.length) {
-                selectedHtml += `<div class="match-group best"><h3>Best Games</h3>`;
-                selected.best_games.forEach(g => {
-                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="win">Win</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
-                });
-                selectedHtml += `</div>`;
-            }
-            
-            if (selected.worst_games && selected.worst_games.length) {
-                selectedHtml += `<div class="match-group worst"><h3>Worst Games</h3>`;
-                selected.worst_games.forEach(g => {
-                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="${g.win ? 'win' : 'loss'}">${g.win ? 'Win' : 'Loss'}</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
-                });
-                selectedHtml += `</div>`;
-            }
-            
-            if (selected.representative_games && selected.representative_games.length) {
-                selectedHtml += `<div class="match-group"><h3>Representative Games</h3>`;
-                selected.representative_games.forEach(g => {
-                    selectedHtml += `<div class="mini-match"><span class="champ">${g.champion}</span> (${g.role}) - <span class="${g.win ? 'win' : 'loss'}">${g.win ? 'Win' : 'Loss'}</span> ${g.kills}/${g.deaths}/${g.assists}</div>`;
-                });
-                selectedHtml += `</div>`;
-            }
-            
-            document.getElementById('selectedMatches').innerHTML = selectedHtml;
-            
+            document.getElementById('modeBadge').textContent = 'Legacy';
+            document.getElementById('taskTypeItem').style.display = 'block';
+            document.getElementById('statsCard').style.display = 'block';
+            document.getElementById('championsCard').style.display = 'block';
+            document.getElementById('matchesCard').style.display = 'block';
+
+            renderStats(data.summary_stats, true);
+            renderSelectedMatches(data.selected_matches);
             document.getElementById('llmSummary').innerHTML = formatMarkdown(data.llm_summary || '');
-            
-            const traceHtml = (data.agent_trace || []).map(s => `<div class="trace-step">${s}</div>`).join('');
+
+            const traceHtml = (data.agent_trace || []).map(s => traceItem('result', s)).join('');
             document.getElementById('agentTrace').innerHTML = traceHtml;
-            
-            const matches = data.match_stats || [];
+
+            renderMatchTable(data.match_stats || []);
+            document.getElementById('results').classList.add('active');
+        }
+
+        function renderStats(stats, extended = false) {
+            if (!stats) {
+                document.getElementById('statsCard').style.display = 'none';
+                document.getElementById('championsCard').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('statsCard').style.display = 'block';
+            let html = `
+                <div class="stat-card"><div class="stat-value">${stats.winrate || 0}%</div><div class="stat-label">Win Rate</div></div>
+                <div class="stat-card"><div class="stat-value green">${stats.wins || 0}W ${stats.losses || 0}L</div><div class="stat-label">Record</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.average_kda || 0}</div><div class="stat-label">Avg KDA</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.average_kp || 0}%</div><div class="stat-label">Kill Participation</div></div>
+            `;
+            if (extended) {
+                html += `
+                    <div class="stat-card"><div class="stat-value">${stats.average_cs_per_min || 0}</div><div class="stat-label">CS/min</div></div>
+                    <div class="stat-card"><div class="stat-value">${stats.average_damage_per_min || 0}</div><div class="stat-label">Dmg/min</div></div>
+                `;
+            }
+            document.getElementById('statsGrid').innerHTML = html;
+
+            if (stats.most_played_champions && stats.most_played_champions.length) {
+                document.getElementById('championsCard').style.display = 'block';
+                document.getElementById('championsList').innerHTML = stats.most_played_champions
+                    .map(([champ, count]) => `<div class="champion-pill"><span class="name">${champ}</span><span class="count">${count}</span></div>`)
+                    .join('');
+            } else {
+                document.getElementById('championsCard').style.display = 'none';
+            }
+        }
+
+        function renderSelectedMatches(selected) {
+            if (!selected) return;
+            let html = '';
+            if (selected.best_games?.length) {
+                document.getElementById('selectedCard').style.display = 'block';
+                html += `<div class="match-group"><div class="match-group-title best">&#x2B50; Best Games</div>`;
+                selected.best_games.forEach(g => html += miniMatch(g));
+                html += `</div>`;
+            }
+            if (selected.worst_games?.length) {
+                html += `<div class="match-group"><div class="match-group-title worst">&#x1F4A5; Worst Games</div>`;
+                selected.worst_games.forEach(g => html += miniMatch(g));
+                html += `</div>`;
+            }
+            if (selected.representative_games?.length) {
+                html += `<div class="match-group"><div class="match-group-title rep">&#x1F3AF; Representative Games</div>`;
+                selected.representative_games.forEach(g => html += miniMatch(g));
+                html += `</div>`;
+            }
+            document.getElementById('selectedMatches').innerHTML = html;
+        }
+
+        function miniMatch(g) {
+            return `<div class="mini-match">
+                <div><span class="champ">${g.champion}</span> <span class="role">(${g.role})</span></div>
+                <div class="kda">${g.kills}/${g.deaths}/${g.assists}</div>
+                <div class="${g.win ? 'win' : 'loss'}">${g.win ? 'Win' : 'Loss'}</div>
+            </div>`;
+        }
+
+        function renderMatchTable(matches) {
             document.getElementById('matchTable').innerHTML = matches.map(m => `
                 <tr>
-                    <td>${m.champion}</td>
+                    <td class="champion">${m.champion}</td>
                     <td>${m.role}</td>
                     <td class="${m.win ? 'win' : 'loss'}">${m.win ? 'Win' : 'Loss'}</td>
                     <td>${m.kills}/${m.deaths}/${m.assists}</td>
@@ -641,10 +1274,58 @@
                     <td>${m.kill_participation}%</td>
                 </tr>
             `).join('');
-            
-            document.getElementById('results').classList.add('active');
         }
-        
+
+        function renderTrace(trace) {
+            const html = trace.map(t => {
+                if (t.type === 'tool_call') return traceItem('tool', `<span class="highlight">${t.tool}</span>: ${t.input?.substring(0,80) || ''}`);
+                if (t.type === 'tool_result') return traceItem('result', t.result?.substring(0,100) || '');
+                return traceItem('thought', t.message || JSON.stringify(t));
+            }).join('');
+            document.getElementById('agentTrace').innerHTML = html || traceItem('result', 'Analysis completed');
+        }
+
+        function traceItem(type, content) {
+            const icons = { tool: '&#x1F527;', result: '&#x2705;', thought: '&#x1F4AD;', error: '&#x274C;' };
+            return `<div class="trace-item"><div class="trace-icon ${type}">${icons[type] || '&#x2022;'}</div><div class="trace-content">${content}</div></div>`;
+        }
+
+        async function askFollowup() {
+            if (!currentSessionId) {
+                showError('No active session. Please analyze a player first.');
+                return;
+            }
+
+            const query = document.getElementById('followupQuery').value.trim();
+            if (!query) return;
+
+            addChatMessage('user', query);
+            document.getElementById('followupQuery').value = '';
+
+            const endpoint = currentMode === 'langchain' ? '/lc/followup' : '/agent/followup';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSessionId, query })
+                });
+
+                if (!response.ok) throw new Error('Failed to get answer');
+
+                const data = await response.json();
+                addChatMessage('assistant', data.output || data.answer);
+            } catch (err) {
+                addChatMessage('assistant', 'Error: ' + err.message);
+            }
+        }
+
+        function addChatMessage(role, content) {
+            const chat = document.getElementById('chatHistory');
+            chat.innerHTML += `<div class="chat-message ${role}"><div class="sender">${role === 'user' ? 'You' : 'AI Agent'}</div><div class="content">${formatMarkdown(content)}</div></div>`;
+            chat.scrollTop = chat.scrollHeight;
+        }
+
         function formatMarkdown(text) {
             if (!text) return '';
             return text
@@ -656,25 +1337,12 @@
                 .replace(/^- (.*$)/gim, '<li>$1</li>')
                 .replace(/\n/g, '<br>');
         }
-        
-        document.getElementById('gameName').addEventListener('keypress', e => {
-            if (e.key === 'Enter') document.getElementById('tagLine').focus();
-        });
-        
-        document.getElementById('tagLine').addEventListener('keypress', e => {
-            if (e.key === 'Enter') document.getElementById('userQuery').focus();
-        });
-        
-        document.getElementById('userQuery').addEventListener('keypress', e => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                analyzePlayer();
-            }
-        });
-        
-        document.getElementById('followupQuery').addEventListener('keypress', e => {
-            if (e.key === 'Enter') askFollowup();
-        });
+
+        // Keyboard shortcuts
+        document.getElementById('gameName').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('tagLine').focus(); });
+        document.getElementById('tagLine').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('userQuery').focus(); });
+        document.getElementById('userQuery').addEventListener('keypress', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); analyzePlayer(); }});
+        document.getElementById('followupQuery').addEventListener('keypress', e => { if (e.key === 'Enter') askFollowup(); });
     </script>
 </body>
 </html>

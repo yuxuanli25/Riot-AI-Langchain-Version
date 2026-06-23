@@ -1,6 +1,6 @@
-"""Tools for RAG retrieval operations."""
-from typing import List, Dict, Optional
-from ..rag import MatchRAG, match_to_document, chunk_document
+"""Tools for RAG retrieval operations with semantic chunking and reranking."""
+from typing import List, Dict, Optional, Tuple
+from ..rag import MatchRAG, match_to_document, match_to_semantic_chunks, build_rag_context
 
 
 def build_match_documents(matches: List[dict], puuid: str) -> List[str]:
@@ -22,17 +22,62 @@ def retrieve_match_context(
     query: str,
     matches: List[dict],
     puuid: str,
-    top_k: int = 5
+    top_k: int = 5,
+    use_rerank: bool = True,
+    filter_champion: Optional[str] = None,
+    filter_role: Optional[str] = None,
 ) -> List[str]:
     """
     Index matches and retrieve relevant context for a query.
+    
+    Uses semantic chunking and optional LLM reranking for better results.
+    
+    Args:
+        query: Search query
+        matches: List of match JSONs
+        puuid: Player's PUUID
+        top_k: Number of results to return
+        use_rerank: Whether to use LLM reranking (default: True)
+        filter_champion: Optional champion name to filter by
+        filter_role: Optional role to filter by
     
     Returns:
         List of relevant document chunks
     """
     rag = MatchRAG()
     rag.index_matches(matches, puuid)
-    return rag.retrieve(query, n_results=top_k)
+    
+    # Build filter metadata
+    filter_metadata = {}
+    if filter_champion:
+        filter_metadata["champion"] = filter_champion
+    if filter_role:
+        filter_metadata["role"] = filter_role.upper()
+    
+    return rag.retrieve(
+        query, 
+        n_results=top_k,
+        use_rerank=use_rerank,
+        filter_metadata=filter_metadata if filter_metadata else None
+    )
+
+
+def retrieve_match_context_with_scores(
+    query: str,
+    matches: List[dict],
+    puuid: str,
+    top_k: int = 5,
+    use_rerank: bool = True,
+) -> List[Tuple[str, float, Dict]]:
+    """
+    Retrieve match context with relevance scores and metadata.
+    
+    Returns:
+        List of (document, score, metadata) tuples
+    """
+    rag = MatchRAG()
+    rag.index_matches(matches, puuid)
+    return rag.retrieve_with_scores(query, n_results=top_k, use_rerank=use_rerank)
 
 
 def retrieve_supporting_evidence(
@@ -52,6 +97,7 @@ def retrieve_supporting_evidence(
     
     query_lower = query.lower()
     
+    # Determine which matches to use based on query
     if "best" in query_lower or "good" in query_lower or "strength" in query_lower:
         best_games = selected_matches.get("best_games", [])
         for game in best_games[:top_k]:
@@ -68,6 +114,7 @@ def retrieve_supporting_evidence(
             evidence.append(format_match_evidence(game, "Representative Game"))
     
     else:
+        # Default: return recent games
         for game in match_stats[:top_k]:
             evidence.append(format_match_evidence(game, "Recent Game"))
     
@@ -99,6 +146,7 @@ def build_context_from_stats(
     """
     lines = []
     
+    # Summary statistics
     lines.append("## Summary Statistics")
     lines.append(f"- Total Games: {summary_stats.get('total_matches', 0)}")
     lines.append(f"- Win Rate: {summary_stats.get('winrate', 0)}%")
@@ -112,23 +160,27 @@ def build_context_from_stats(
         champs = ", ".join(f"{c[0]} ({c[1]})" for c in most_played[:3])
         lines.append(f"- Most Played Champions: {champs}")
     
+    # Best games
     best_games = selected_matches.get("best_games", [])
     if best_games:
         lines.append("\n## Best Games")
         for g in best_games:
             lines.append(format_match_evidence(g, "Best"))
     
+    # Worst games
     worst_games = selected_matches.get("worst_games", [])
     if worst_games:
         lines.append("\n## Worst Games")
         for g in worst_games:
             lines.append(format_match_evidence(g, "Worst"))
     
+    # Role breakdown
     if role_breakdown:
         lines.append("\n## Role Breakdown")
         for role, stats in role_breakdown.items():
             lines.append(f"- {role}: {stats['games']} games, {stats['winrate']}% WR, {stats['avg_kda']} KDA")
     
+    # Champion breakdown
     if champion_breakdown:
         lines.append("\n## Champion Breakdown (Top 5)")
         sorted_champs = sorted(champion_breakdown.items(), key=lambda x: x[1]["games"], reverse=True)[:5]
@@ -136,3 +188,26 @@ def build_context_from_stats(
             lines.append(f"- {champ}: {stats['games']} games, {stats['winrate']}% WR, {stats['avg_kda']} KDA")
     
     return "\n".join(lines)
+
+
+def get_filtered_context(
+    matches: List[dict],
+    puuid: str,
+    query: str,
+    champion: Optional[str] = None,
+    role: Optional[str] = None,
+    use_rerank: bool = True
+) -> str:
+    """
+    Get RAG context with optional champion/role filtering.
+    
+    This is useful for champion-specific or role-specific analysis.
+    """
+    return build_rag_context(
+        matches=matches,
+        puuid=puuid,
+        query=query,
+        use_rerank=use_rerank,
+        filter_champion=champion,
+        filter_role=role
+    )
